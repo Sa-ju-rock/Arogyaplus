@@ -1,0 +1,47 @@
+{% extends 'dashboards/base.html' %}
+
+{% block content %}
+
+<div class="main">
+
+    <div class="card" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+        <div>
+            <h2 style="margin: 0; color: var(--slate-blue-header);">🧑 Patients Management</h2>
+            <p style="margin: 4px 0 0 0; color: var(--text-secondary);">Registered Patients & Medical Histories</p>
+        </div>
+        <a href="{% url 'add_patient' %}" class="btn-primary">+ Add New Patient</a>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Age / Gender</th>
+                <th>Phone</th>
+                <th>Diagnosis / Disease</th>
+                <th>Assigned Doctor</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for patient in patients %}
+            <tr>
+                <td><strong>#{{ patient.id }}</strong></td>
+                <td><strong>{{ patient.name }}</strong></td>
+                <td>{{ patient.age }} yrs / {{ patient.gender }}</td>
+                <td>{{ patient.phone|default:"-" }}</td>
+                <td><span class="badge badge-warning">{{ patient.disease|default:"General" }}</span></td>
+                <td>{{ patient.get_doctor_display }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" style="text-align: center; color: var(--text-muted);">No Patients Registered Yet</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+
+</div>
+
+{% endblock %}

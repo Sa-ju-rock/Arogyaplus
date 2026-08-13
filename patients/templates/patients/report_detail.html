@@ -1,0 +1,126 @@
+{% extends 'dashboards/base.html' %}
+
+{% block content %}
+
+<div class="main">
+
+    <div style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+        <div style="display: flex; gap: 12px; align-items: center;">
+            <a href="{% url 'report_list' %}" class="btn-secondary">← Back to All Reports</a>
+            <button onclick="window.print();" class="btn-primary">🖨️ Print Report</button>
+        </div>
+
+        <!-- Sending Type Quick Dispatch Buttons -->
+        <div style="display: flex; gap: 10px; align-items: center;">
+            <a href="{% url 'send_report_dispatch' report.id 'email' %}" class="btn-primary" style="background: #2563eb; color: white;">
+                📧 Send via Email
+            </a>
+            <a href="{% url 'send_report_dispatch' report.id 'whatsapp' %}" target="_blank" class="btn-primary" style="background: #25D366; color: white;">
+                💬 Send via WhatsApp
+            </a>
+        </div>
+    </div>
+
+    {% if report.dispatch_status %}
+    <div class="card" style="margin-bottom: 16px; background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; font-size: 13px; font-weight: 600; display: flex; justify-content: space-between; align-items: center;">
+        <span>📤 Delivery Status: {{ report.dispatch_status }}</span>
+        <span style="font-size: 11px; background: white; padding: 4px 8px; border-radius: var(--radius-sm); border: 1px solid #6ee7b7;">Channel: {{ report.sending_type }}</span>
+    </div>
+    {% endif %}
+
+    <!-- Printable Medical Prescription / Report Card -->
+    <div class="card" id="printableReport" style="background: #ffffff; color: var(--text-primary); padding: 40px; border-radius: var(--radius-xl); border: 2px solid var(--teal-accent); max-width: 820px; margin: 0 auto;">
+        
+        <!-- Hospital Header -->
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--teal-accent); padding-bottom: 20px; margin-bottom: 25px;">
+            <div>
+                <h1 style="margin: 0; color: var(--slate-blue-header); font-size: 28px;">🏥 ArogyaPlus Hospital</h1>
+                <p style="margin: 4px 0 0 0; color: var(--text-secondary); font-size: 13px;">Smart Healthcare & Diagnostic Center</p>
+            </div>
+            <div style="text-align: right;">
+                <h3 style="margin: 0; color: var(--teal-accent); font-size: 18px;">OFFICIAL MEDICAL REPORT</h3>
+                <span style="font-size: 13px; color: var(--text-muted);">Report ID: #REP-{{ report.id }}</span>
+            </div>
+        </div>
+
+        <!-- Patient & Doctor Metadata Grid -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; background: var(--soft-mint); padding: 18px; border-radius: var(--radius-lg); border: 1px solid var(--card-border); margin-bottom: 25px;">
+            <div>
+                <strong style="color: var(--text-muted); font-size: 11px; text-transform: uppercase;">Patient Details:</strong>
+                <h3 style="margin: 4px 0 0 0; color: var(--slate-blue-header); font-size: 18px;">{{ report.patient.name }}</h3>
+                <p style="margin: 3px 0 0 0; font-size: 13px; color: var(--text-secondary);">Age: {{ report.patient.age }} yrs | Gender: {{ report.patient.gender }}</p>
+                <p style="margin: 2px 0 0 0; font-size: 12px; color: var(--teal-accent);">📞 Ph: {{ report.patient.phone|default:"N/A" }} | 📧 Email: {{ report.patient.user.email|default:"N/A" }}</p>
+            </div>
+            <div>
+                <strong style="color: var(--text-muted); font-size: 11px; text-transform: uppercase;">Consulting Doctor:</strong>
+                <h3 style="margin: 4px 0 0 0; color: var(--teal-accent); font-size: 18px;">
+                    {% if report.doctor %}Dr. {{ report.doctor.name }}{% else %}Hospital Medical Staff{% endif %}
+                </h3>
+                <p style="margin: 3px 0 0 0; font-size: 13px; color: var(--text-secondary);">
+                    Specialization: {{ report.doctor.specialization|default:"General Medicine" }} | Date: {{ report.report_date }}
+                </p>
+            </div>
+        </div>
+
+        <!-- Report Category, Delivery Channel & Status -->
+        <div style="display: flex; gap: 15px; margin-bottom: 25px;">
+            <div style="flex: 1; background: var(--sky-blue-tint); padding: 14px 18px; border-radius: var(--radius-md); border-left: 4px solid var(--sky-blue-accent);">
+                <span style="font-size: 11px; color: var(--sky-blue-accent); text-transform: uppercase; font-weight: 700;">Report Type / Test Category</span>
+                <h4 style="margin: 3px 0 0 0; color: var(--slate-blue-header);">{{ report.report_type }}</h4>
+            </div>
+            <div style="flex: 1; background: #f0fdf4; padding: 14px 18px; border-radius: var(--radius-md); border-left: 4px solid #22c55e;">
+                <span style="font-size: 11px; color: #166534; text-transform: uppercase; font-weight: 700;">Sending Channel</span>
+                <h4 style="margin: 3px 0 0 0; color: #15803d;">{{ report.sending_type }}</h4>
+            </div>
+            <div style="flex: 1; background: var(--muted-sage-light); padding: 14px 18px; border-radius: var(--radius-md); border-left: 4px solid var(--earthy-sage);">
+                <span style="font-size: 11px; color: var(--earthy-sage); text-transform: uppercase; font-weight: 700;">Health Status</span>
+                <h4 style="margin: 3px 0 0 0; color: var(--earthy-sage-dark);">{{ report.status }}</h4>
+            </div>
+        </div>
+
+
+        <!-- Diagnosis Section -->
+        <div style="margin-bottom: 25px;">
+            <h3 style="margin: 0 0 10px 0; color: var(--slate-blue-header); font-size: 16px; border-bottom: 1px solid var(--card-border); padding-bottom: 5px;">
+                📋 Diagnosis & Observations
+            </h3>
+            <p style="white-space: pre-line; color: var(--text-primary); font-size: 15px; line-height: 1.6; margin: 0;">{{ report.diagnosis }}</p>
+        </div>
+
+        <!-- Rx / Prescription Section -->
+        {% if report.prescription %}
+        <div style="margin-bottom: 30px; background: var(--alabaster-cream); padding: 20px; border-radius: var(--radius-lg); border: 1px solid var(--muted-sage-border);">
+            <h3 style="margin: 0 0 10px 0; color: var(--earthy-sage); font-size: 17px; display: flex; align-items: center; gap: 6px;">
+                💊 Rx / Prescribed Medication & Dosage
+            </h3>
+            <p style="white-space: pre-line; color: var(--earthy-sage-dark); font-size: 15px; line-height: 1.7; margin: 0; font-family: inherit;">{{ report.prescription }}</p>
+        </div>
+        {% endif %}
+
+        <!-- Hospital Signature Footer -->
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 40px; border-top: 1px dashed var(--card-border); padding-top: 20px;">
+            <div>
+                <p style="font-size: 11px; color: var(--text-muted); margin: 0;">Generated by ArogyaPlus HMS | Verification Code: AP-{{ report.id }}9823</p>
+            </div>
+            <div style="text-align: center;">
+                <div style="border-bottom: 1px solid var(--slate-blue-header); width: 180px; margin-bottom: 5px; padding-bottom: 30px; font-style: italic; color: var(--teal-accent);">
+                    Dr. {% if report.doctor %}{{ report.doctor.name }}{% else %}Medical Officer{% endif %}
+                </div>
+                <span style="font-size: 12px; color: var(--text-secondary); font-weight: 600;">Authorized Signatory</span>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- CSS Print Styles -->
+<style>
+@media print {
+    body * { visibility: hidden; }
+    #printableReport, #printableReport * { visibility: visible; }
+    #printableReport { position: absolute; left: 0; top: 0; width: 100%; }
+}
+</style>
+
+{% endblock %}

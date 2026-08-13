@@ -1,0 +1,188 @@
+{% extends 'dashboards/base.html' %}
+
+{% block content %}
+
+<div class="main">
+
+    <div class="card" style="max-width: 680px; margin: 0 auto; border-left: 4px solid var(--teal-accent);">
+        <h2 style="color: var(--slate-blue-header); margin-bottom: 6px;">💳 {{ title }}</h2>
+        <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 20px;">Generate itemized medical invoice with medicines, counts, unit prices, and auto-computed grand total.</p>
+
+        <form method="POST" id="billingForm" style="margin-top: 20px;">
+            {% csrf_token %}
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label style="display: block; margin-bottom: 5px; font-weight: 600;">{{ form.patient.label }}</label>
+                    {{ form.patient }}
+                </div>
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label style="display: block; margin-bottom: 5px; font-weight: 600;">{{ form.patient_name.label }}</label>
+                    {{ form.patient_name }}
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label style="display: block; margin-bottom: 5px; font-weight: 600;">{{ form.doctor.label }}</label>
+                    {{ form.doctor }}
+                </div>
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label style="display: block; margin-bottom: 5px; font-weight: 600;">{{ form.doctor_name.label }}</label>
+                    {{ form.doctor_name }}
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label style="display: block; margin-bottom: 5px; font-weight: 600;">{{ form.payment_date.label }}</label>
+                    {{ form.payment_date }}
+                </div>
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label style="display: block; margin-bottom: 5px; font-weight: 600;">{{ form.billing_time.label }}</label>
+                    {{ form.billing_time }}
+                </div>
+            </div>
+
+            <!-- Dynamic Medicine Item Builder Box -->
+            <div style="background: var(--soft-mint); padding: 18px; border-radius: var(--radius-lg); border: 1px solid var(--card-border); margin: 20px 0;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                    <h3 style="margin: 0; color: var(--slate-blue-header); font-size: 15px;">💊 Medicines & Pharmacy Items List</h3>
+                    <button type="button" onclick="addMedicineRow();" class="btn-primary" style="font-size: 12px; padding: 4px 10px;">+ Add Medicine</button>
+                </div>
+
+                <div id="medicineRowsContainer">
+                    <!-- Dynamic rows inserted here -->
+                </div>
+
+                <div style="margin-top: 15px; text-align: right; border-top: 1px solid var(--card-border); padding-top: 10px;">
+                    <span style="font-size: 13px; font-weight: 600; color: var(--text-secondary);">Calculated Grand Total: </span>
+                    <strong id="liveGrandTotal" style="font-size: 20px; color: var(--teal-accent);">₹0.00</strong>
+                </div>
+
+                <!-- Hidden JSON raw input -->
+                <div style="display: none;">
+                    {{ form.medicines_list }}
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label style="display: block; margin-bottom: 5px; font-weight: 600;">{{ form.amount.label }}</label>
+                    {{ form.amount }}
+                </div>
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label style="display: block; margin-bottom: 5px; font-weight: 600;">{{ form.payment_status.label }}</label>
+                    {{ form.payment_status }}
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 12px; margin-top: 24px;">
+                <button type="submit" class="btn-primary" style="flex: 1; padding: 12px;">⚡ Save & Print Invoice</button>
+                <a href="{% url 'bill_list' %}" class="btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const rawJsonInput = document.getElementById("id_medicines_list");
+    const container = document.getElementById("medicineRowsContainer");
+    
+    let items = [];
+    try {
+        if (rawJsonInput && rawJsonInput.value.trim()) {
+            items = JSON.parse(rawJsonInput.value);
+        }
+    } catch(e) {
+        items = [];
+    }
+
+    if (items.length === 0) {
+        items = [
+            { name: "Paracetamol 500mg", count: 2, price: 25.00 },
+            { name: "Amoxicillin 500mg", count: 1, price: 120.00 }
+        ];
+    }
+
+    renderRows(items);
+
+    function renderRows(itemsList) {
+        container.innerHTML = "";
+        itemsList.forEach((item, index) => {
+            const row = document.createElement("div");
+            row.style.cssText = "display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 10px; margin-bottom: 8px; align-items: center;";
+            row.innerHTML = `
+                <input type="text" placeholder="Medicine Name" class="form-control med-name" value="${item.name || ''}">
+                <input type="number" placeholder="Count" class="form-control med-count" min="1" value="${item.count || 1}">
+                <input type="number" step="0.01" placeholder="Unit Price ₹" class="form-control med-price" value="${item.price || 0}">
+                <button type="button" class="btn-delete" style="padding: 6px 10px;" onclick="removeRow(${index})">✕</button>
+            `;
+            container.appendChild(row);
+        });
+
+        attachListeners();
+        updateTotals();
+    }
+
+    window.addMedicineRow = function() {
+        items.push({ name: "", count: 1, price: 0 });
+        renderRows(items);
+    };
+
+    window.removeRow = function(idx) {
+        items.splice(idx, 1);
+        renderRows(items);
+    };
+
+    function attachListeners() {
+        const names = container.querySelectorAll(".med-name");
+        const counts = container.querySelectorAll(".med-count");
+        const prices = container.querySelectorAll(".med-price");
+
+        for (let i = 0; i < names.length; i++) {
+            names[i].addEventListener("input", syncItems);
+            counts[i].addEventListener("input", syncItems);
+            prices[i].addEventListener("input", syncItems);
+        }
+    }
+
+    function syncItems() {
+        const names = container.querySelectorAll(".med-name");
+        const counts = container.querySelectorAll(".med-count");
+        const prices = container.querySelectorAll(".med-price");
+
+        items = [];
+        for (let i = 0; i < names.length; i++) {
+            items.push({
+                name: names[i].value,
+                count: parseInt(counts[i].value || 1),
+                price: parseFloat(prices[i].value || 0)
+            });
+        }
+        updateTotals();
+    }
+
+    function updateTotals() {
+        let total = 0;
+        items.forEach(it => {
+            total += (it.count || 0) * (it.price || 0);
+        });
+
+        document.getElementById("liveGrandTotal").innerText = "₹" + total.toFixed(2);
+        document.getElementById("id_amount").value = total.toFixed(2);
+        if (rawJsonInput) {
+            rawJsonInput.value = JSON.stringify(items);
+        }
+    }
+
+    document.getElementById("billingForm").addEventListener("submit", function() {
+        syncItems();
+    });
+});
+</script>
+
+
+{% endblock %}

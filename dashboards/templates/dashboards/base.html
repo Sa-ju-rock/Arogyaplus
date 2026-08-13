@@ -1,0 +1,123 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ArogyaPlus | Hospital Management System</title>
+    <link rel="stylesheet" href="{% static 'dashboards/style.css' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+<header>
+    <div style="display: flex; justify-content: space-between; align-items: center; max-width: 1400px; margin: 0 auto;">
+        <div class="header-brand">
+            <button type="button" class="nav-toggle" id="navToggle" aria-label="Toggle navigation menu">☰</button>
+            <div class="header-brand-icon">
+                🏥
+            </div>
+            <div>
+                <h1 class="header-title">ArogyaPlus HMS</h1>
+                <p class="header-subtitle">Next-Gen Smart Healthcare Platform</p>
+            </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 14px;">
+            <a href="{% url 'medigenie' %}" class="badge-ai-header">
+                🤖 MediGenie AI
+            </a>
+            {% if user.is_authenticated %}
+                <div class="user-pill">
+                    👤 {{ user.username }} ({% if user.is_staff %}Admin Staff{% else %}Patient Portal{% endif %})
+                </div>
+                <a href="{% url 'logout_view' %}" class="btn-delete" style="font-size: 12px; padding: 7px 14px;">Logout 🚪</a>
+            {% else %}
+                <a href="{% url 'login_view' %}" class="btn-primary" style="font-size: 13px; padding: 8px 16px;">Login / Sign Up ➔</a>
+            {% endif %}
+        </div>
+    </div>
+</header>
+
+<div class="sidebar">
+    <div class="sidebar-brand">
+        <h2 style="font-size: 11px; margin: 0 0 15px 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; font-weight: 700;">
+            {% if user.is_staff %}Admin Hospital Navigation{% else %}Patient Portal Menu{% endif %}
+        </h2>
+    </div>
+
+    <ul>
+        {% if user.is_staff %}
+            <!-- Admin / Staff Sidebar Links -->
+            <li><a href="{% url 'home' %}"><span class="nav-icon">🏠</span> Hospital Dashboard</a></li>
+            <li><a href="{% url 'medigenie' %}" class="nav-highlight"><span class="nav-icon">🤖</span> MediGenie AI</a></li>
+            <li><a href="{% url 'live_queue' %}"><span class="nav-icon">🎟️</span> Live OPD Queue</a></li>
+            <li><a href="{% url 'doctor_list' %}"><span class="nav-icon">👨‍⚕️</span> Doctors Management</a></li>
+            <li><a href="{% url 'patient_list' %}"><span class="nav-icon">🧑</span> Patients Directory</a></li>
+            <li><a href="{% url 'report_list' %}"><span class="nav-icon">📑</span> Medical Reports</a></li>
+            <li><a href="{% url 'appointment_list' %}"><span class="nav-icon">📅</span> All Appointments</a></li>
+            <li><a href="{% url 'bill_list' %}"><span class="nav-icon">💳</span> Billing & Invoices</a></li>
+        {% else %}
+            <!-- Patient Personal Sidebar Links -->
+            <li><a href="{% url 'patient_dashboard' %}"><span class="nav-icon">🧑‍⚕️</span> My Personal Dashboard</a></li>
+            <li><a href="{% url 'medigenie' %}" class="nav-highlight"><span class="nav-icon">🤖</span> MediGenie AI Check</a></li>
+            <li><a href="{% url 'add_appointment' %}"><span class="nav-icon">📅</span> Book Appointment</a></li>
+        {% endif %}
+        
+        {% if user.is_authenticated %}
+            <li style="margin-top: 20px;"><a href="{% url 'logout_view' %}"><span class="nav-icon">🚪</span> Logout</a></li>
+        {% endif %}
+    </ul>
+
+    <div style="margin-top: 30px; padding: 15px; background: var(--soft-mint); border-radius: var(--radius-md); border: 1px solid var(--card-border); text-align: center;">
+        <span style="font-size: 24px; display: block; margin-bottom: 5px;">⚡</span>
+        <strong style="font-size: 13px; color: var(--teal-accent); display: block;">Pro Care v2.0</strong>
+        <span style="font-size: 11px; color: var(--text-muted);">
+            {% if user.is_staff %}Admin Access Enabled{% else %}Patient Portal Active{% endif %}
+        </span>
+    </div>
+</div>
+
+{% block content %}
+{% endblock %}
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<script>
+    (function () {
+        var toggle = document.getElementById('navToggle');
+        var sidebar = document.querySelector('.sidebar');
+        var overlay = document.getElementById('sidebarOverlay');
+
+        function closeSidebar() {
+            sidebar.classList.remove('open');
+            overlay.classList.remove('active');
+        }
+
+        function openSidebar() {
+            sidebar.classList.add('open');
+            overlay.classList.add('active');
+        }
+
+        if (toggle && sidebar && overlay) {
+            toggle.addEventListener('click', function () {
+                if (sidebar.classList.contains('open')) {
+                    closeSidebar();
+                } else {
+                    openSidebar();
+                }
+            });
+            overlay.addEventListener('click', closeSidebar);
+
+            // Close menu automatically after tapping a nav link (mobile)
+            sidebar.querySelectorAll('a').forEach(function (link) {
+                link.addEventListener('click', closeSidebar);
+            });
+        }
+    })();
+</script>
+
+</body>
+</html>

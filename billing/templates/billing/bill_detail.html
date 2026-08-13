@@ -1,0 +1,127 @@
+{% extends 'dashboards/base.html' %}
+
+{% block content %}
+
+<div class="main">
+
+    <div style="margin-bottom: 20px; display: flex; gap: 12px; align-items: center;">
+        <a href="{% url 'bill_list' %}" class="btn-secondary">← Back to All Invoices</a>
+        <button onclick="window.print();" class="btn-primary">🖨️ Print Invoice Receipt</button>
+    </div>
+
+    <!-- Printable Official Hospital Invoice / Receipt -->
+    <div class="card" id="printableInvoice" style="background: #ffffff; color: var(--text-primary); padding: 40px; border-radius: var(--radius-xl); border: 2px solid var(--teal-accent); max-width: 800px; margin: 0 auto;">
+        
+        <!-- Hospital Header -->
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--teal-accent); padding-bottom: 20px; margin-bottom: 25px;">
+            <div>
+                <h1 style="margin: 0; color: var(--slate-blue-header); font-size: 28px;">🏥 ArogyaPlus Hospital</h1>
+                <p style="margin: 4px 0 0 0; color: var(--text-secondary); font-size: 13px;">Pharmacy & Medical Billing Department</p>
+            </div>
+            <div style="text-align: right;">
+                <h3 style="margin: 0; color: var(--teal-accent); font-size: 20px; letter-spacing: 0.5px;">TAX INVOICE</h3>
+                <span style="font-size: 13px; color: var(--text-muted); font-weight: 600;">Receipt #INV-{{ bill.id }}</span>
+            </div>
+        </div>
+
+        <!-- Billing Info Grid: Patient Name, Date & Time -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; background: var(--soft-mint); padding: 18px; border-radius: var(--radius-lg); border: 1px solid var(--card-border); margin-bottom: 25px;">
+            <div>
+                <strong style="color: var(--text-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px;">Patient Name & Details:</strong>
+                <h3 style="margin: 4px 0 0 0; color: var(--slate-blue-header); font-size: 18px;">{{ bill.get_patient_display_name }}</h3>
+                {% if bill.patient %}
+                    <p style="margin: 3px 0 0 0; font-size: 13px; color: var(--text-secondary);">Age: {{ bill.patient.age }} yrs | Ph: {{ bill.patient.phone|default:"N/A" }}</p>
+                {% endif %}
+            </div>
+            <div>
+                <strong style="color: var(--text-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px;">Invoice Date & Time:</strong>
+                <h4 style="margin: 4px 0 0 0; color: var(--teal-accent); font-size: 16px;">
+                    📅 {{ bill.payment_date }} | 🕒 {{ bill.billing_time|time:"h:i A" }}
+                </h4>
+                <p style="margin: 3px 0 0 0; font-size: 13px; color: var(--text-secondary);">
+                    Consulting Doctor: <strong>Dr. {{ bill.get_doctor_display_name }}</strong>
+                </p>
+            </div>
+        </div>
+
+        <!-- Itemized Medicine Table -->
+        <div style="margin-bottom: 25px;">
+            <h3 style="margin: 0 0 12px 0; color: var(--slate-blue-header); font-size: 16px;">
+                💊 Prescribed Medicines & Pharmacy Charges
+            </h3>
+            
+            <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+                <thead>
+                    <tr style="background: var(--alabaster-cream); text-align: left; border-bottom: 2px solid var(--card-border);">
+                        <th style="padding: 12px; color: var(--slate-blue-header);">#</th>
+                        <th style="padding: 12px; color: var(--slate-blue-header);">Medicine Name / Item Description</th>
+                        <th style="padding: 12px; text-align: center; color: var(--slate-blue-header);">Count (Qty)</th>
+                        <th style="padding: 12px; text-align: right; color: var(--slate-blue-header);">Price per Unit (₹)</th>
+                        <th style="padding: 12px; text-align: right; color: var(--slate-blue-header);">Total Price (₹)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in parsed_items %}
+                    <tr style="border-bottom: 1px solid var(--card-border);">
+                        <td style="padding: 12px; color: var(--text-muted); font-weight: 600;">{{ forloop.counter }}</td>
+                        <td style="padding: 12px; font-weight: 600; color: var(--text-primary);">{{ item.name }}</td>
+                        <td style="padding: 12px; text-align: center; font-weight: 700; color: var(--slate-blue-header);">{{ item.count }}</td>
+                        <td style="padding: 12px; text-align: right; color: var(--text-secondary);">₹{{ item.price|floatformat:2 }}</td>
+                        <td style="padding: 12px; text-align: right; font-weight: 700; color: var(--teal-accent);">₹{{ item.item_total|floatformat:2 }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" style="padding: 16px; text-align: center; color: var(--text-muted);">No medicine items listed. General Consultation Fee applied.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Grand Total Summary Box -->
+        <div style="background: var(--soft-mint); border: 2px solid var(--teal-accent); padding: 20px; border-radius: var(--radius-lg); display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+            <div>
+                <span style="font-size: 12px; color: var(--text-muted); text-transform: uppercase; font-weight: 700; display: block;">Payment Status</span>
+                {% if bill.payment_status == 'Paid' %}
+                    <span class="badge badge-success" style="font-size: 14px; padding: 6px 14px;">✅ PAID IN FULL</span>
+                {% elif bill.payment_status == 'Overdue' %}
+                    <span class="badge badge-danger" style="font-size: 14px; padding: 6px 14px;">⚠️ OVERDUE</span>
+                {% else %}
+                    <span class="badge badge-warning" style="font-size: 14px; padding: 6px 14px;">⏳ PAYMENT PENDING</span>
+                {% endif %}
+            </div>
+            
+            <div style="text-align: right;">
+                <span style="font-size: 13px; color: var(--text-secondary); text-transform: uppercase; font-weight: 700; display: block;">GRAND TOTAL</span>
+                <strong style="font-size: 30px; color: var(--teal-accent); font-weight: 800;">₹{{ bill.amount|floatformat:2 }}</strong>
+            </div>
+        </div>
+
+        <!-- Hospital Footer Signature -->
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; border-top: 1px dashed var(--card-border); padding-top: 20px;">
+            <div>
+                <p style="font-size: 11px; color: var(--text-muted); margin: 0;">Thank you for choosing ArogyaPlus Hospital!</p>
+                <p style="font-size: 11px; color: var(--text-muted); margin: 2px 0 0 0;">System Generated Invoice | GSTIN: 27AAAAA0000A1Z5</p>
+            </div>
+            <div style="text-align: center;">
+                <div style="border-bottom: 1px solid var(--slate-blue-header); width: 160px; margin-bottom: 5px; padding-bottom: 25px; font-style: italic; color: var(--teal-accent);">
+                    Accounts Dept.
+                </div>
+                <span style="font-size: 12px; color: var(--text-secondary); font-weight: 600;">Authorized Signatory</span>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- CSS Print Styles -->
+<style>
+@media print {
+    body * { visibility: hidden; }
+    #printableInvoice, #printableInvoice * { visibility: visible; }
+    #printableInvoice { position: absolute; left: 0; top: 0; width: 100%; }
+}
+</style>
+
+{% endblock %}

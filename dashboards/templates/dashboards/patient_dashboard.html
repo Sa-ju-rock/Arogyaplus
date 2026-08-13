@@ -1,0 +1,176 @@
+{% extends 'dashboards/base.html' %}
+
+{% block content %}
+
+<div class="main">
+
+    <!-- Patient Header Card -->
+    <div class="card" style="margin-bottom: 24px; border-left: 4px solid var(--teal-accent);">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+            <div style="display: flex; align-items: center; gap: 18px;">
+                <div style="background: var(--soft-mint); font-size: 36px; padding: 12px 18px; border-radius: var(--radius-lg); border: 1px solid var(--card-border);">
+                    🧑‍⚕️
+                </div>
+                <div>
+                    <h2 style="margin: 0; color: var(--slate-blue-header); font-size: 24px;">Welcome, {{ patient.name }} 👋</h2>
+                    <p style="margin: 4px 0 0 0; color: var(--text-secondary); font-size: 14px;">
+                        Patient ID: <span class="badge" style="background: var(--muted-sage-light); color: var(--earthy-sage);">#PAT-{{ patient.id }}</span> | Age: {{ patient.age }} yrs | Gender: {{ patient.gender }} | Ph: {{ patient.phone|default:"N/A" }}
+                    </p>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 10px;">
+                <a href="{% url 'add_appointment' %}" class="btn-primary">+ Book Appointment</a>
+                <a href="{% url 'medigenie' %}" class="btn-secondary">🤖 AI Symptom Check</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 1. My Appointments & Live OPD Line Status -->
+    <div class="card" style="margin-bottom: 24px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <h3 style="margin: 0; color: var(--slate-blue-header); display: flex; align-items: center; gap: 8px;">
+                📅 My Appointments & OPD Line Token Status
+            </h3>
+            <a href="{% url 'add_appointment' %}" class="btn-primary" style="font-size: 12px; padding: 6px 14px;">+ Book New Visit</a>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Token #</th>
+                    <th>Doctor Name</th>
+                    <th>Date & Time</th>
+                    <th>OPD Line Queue Status</th>
+                    <th>Appointment Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for appt in my_appointments %}
+                <tr>
+                    <td><strong style="color: var(--teal-accent); font-size: 15px;">Token #{{ appt.token_number }}</strong></td>
+                    <td><strong>Dr. {{ appt.doctor.name }}</strong> ({{ appt.doctor.specialization }})</td>
+                    <td>{{ appt.appointment_date }} at {{ appt.appointment_time|time:"h:i A" }}</td>
+                    <td>
+                        {% if appt.queue_status == 'In Consultation' %}
+                            <span class="badge badge-info" style="font-size: 12px;">👨‍⚕️ In Consultation Now!</span>
+                        {% elif appt.queue_status == 'Completed' %}
+                            <span class="badge badge-success">✅ Checkup Completed</span>
+                        {% elif appt.queue_status == 'Cancelled' %}
+                            <span class="badge badge-danger">❌ Cancelled</span>
+                        {% else %}
+                            <span class="badge badge-warning">🕒 Waiting in OPD Line</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge badge-info">{{ appt.status }}</span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" style="text-align: center; color: var(--text-muted);">You have no active appointments booked yet. Click "+ Book Appointment" above!</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px;">
+
+        <!-- 2. My Medical Reports & Prescriptions -->
+        <div class="card">
+            <h3 style="margin-top: 0; color: var(--teal-accent); display: flex; align-items: center; gap: 8px; margin-bottom: 16px;">
+                📑 My Medical Reports & Prescriptions
+            </h3>
+            
+            {% if my_reports %}
+                {% for r in my_reports %}
+                <div style="background: var(--soft-mint); padding: 14px 16px; border-radius: var(--radius-md); margin-bottom: 10px; border: 1px solid var(--card-border); display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <strong style="color: var(--slate-blue-header); font-size: 14px;">{{ r.report_type }}</strong>
+                        <span style="font-size: 12px; color: var(--text-muted); display: block; margin-top: 2px;">Date: {{ r.report_date }} | Status: <span class="badge badge-success">{{ r.status }}</span></span>
+                    </div>
+                    <a href="{% url 'view_report_detail' r.id %}" class="btn-primary" style="font-size: 12px; padding: 6px 12px;">View & Print Rx</a>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p style="color: var(--text-muted); font-size: 13px;">No medical test reports or prescriptions issued yet.</p>
+            {% endif %}
+        </div>
+
+        <!-- 3. My Billing & Invoices -->
+        <div class="card">
+            <h3 style="margin-top: 0; color: var(--slate-blue-accent); display: flex; align-items: center; gap: 8px; margin-bottom: 16px;">
+                💳 My Payment Invoices & Bills
+            </h3>
+
+            {% if my_bills %}
+                {% for bill in my_bills %}
+                <div style="background: var(--soft-mint); padding: 14px 16px; border-radius: var(--radius-md); margin-bottom: 10px; border: 1px solid var(--card-border); display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <strong style="color: var(--slate-blue-header); font-size: 14px;">Invoice #INV-{{ bill.id }}</strong>
+                        <span style="font-size: 12px; color: var(--text-muted); display: block; margin-top: 2px;">Date: {{ bill.payment_date }}</span>
+                    </div>
+                    <div style="text-align: right;">
+                        <strong style="color: var(--teal-accent); font-size: 16px; display: block;">₹{{ bill.amount }}</strong>
+                        {% if bill.payment_status == 'Paid' %}
+                            <span class="badge badge-success">Paid</span>
+                        {% else %}
+                            <span class="badge badge-warning">Pending</span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p style="color: var(--text-muted); font-size: 13px;">No pending or previous billing invoices found.</p>
+            {% endif %}
+        </div>
+
+    </div>
+
+    <!-- 4. Hospital Doctors List -->
+    <div class="card">
+        <h3 style="margin-top: 0; color: var(--slate-blue-header); display: flex; align-items: center; gap: 8px; margin-bottom: 16px;">
+            👨‍⚕️ Hospital Doctors, OPD Timings & Availability Status
+        </h3>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;">
+            {% for doc in all_doctors %}
+            <div style="background: var(--alabaster-cream); padding: 18px; border-radius: var(--radius-lg); border: 1px solid var(--card-border); text-align: center; transition: var(--transition);">
+                <div style="font-size: 34px; margin-bottom: 8px;">👨‍⚕️</div>
+                <strong style="color: var(--slate-blue-header); font-size: 16px; display: block;">Dr. {{ doc.name }}</strong>
+                <span class="badge badge-info" style="margin: 6px 0;">{{ doc.specialization }}</span>
+                
+                <div style="margin: 8px 0; font-size: 12px; font-weight: 600; color: var(--teal-accent); background: var(--soft-mint); padding: 6px; border-radius: var(--radius-sm);">
+                    🕒 OPD Hours: {{ doc.available_timings }}
+                </div>
+
+                <div style="margin-bottom: 10px;">
+                    {% if doc.availability_status == 'Available' or doc.is_available %}
+                        <span class="badge badge-success" style="font-size: 11px;">🟢 Available / On Duty</span>
+                    {% elif doc.availability_status == 'In Surgery' %}
+                        <span class="badge badge-warning" style="font-size: 11px;">🟡 In Surgery</span>
+                    {% elif doc.availability_status == 'On Leave' %}
+                        <span class="badge" style="background: #94a3b8; color: white; font-size: 11px;">⚪ On Leave</span>
+                    {% else %}
+                        <span class="badge badge-danger" style="font-size: 11px;">🔴 Off Duty / Unavailable</span>
+                    {% endif %}
+                </div>
+
+                <span style="font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 12px;">Ph: {{ doc.phone }}</span>
+                {% if doc.availability_status == 'Available' or doc.is_available %}
+                    <a href="{% url 'add_appointment' %}" class="btn-primary" style="font-size: 12px; padding: 6px 14px; width: 100%;">Book Visit Slot</a>
+                {% else %}
+                    <button class="btn-secondary" style="font-size: 12px; padding: 6px 14px; width: 100%; opacity: 0.6; cursor: not-allowed;" disabled>Currently Unavailable</button>
+                {% endif %}
+            </div>
+            {% empty %}
+            <p style="color: var(--text-muted);">No doctors listed.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+
+</div>
+
+{% endblock %}

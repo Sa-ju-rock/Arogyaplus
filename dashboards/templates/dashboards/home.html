@@ -1,0 +1,73 @@
+{% extends 'dashboards/base.html' %}
+
+{% block content %}
+
+<div class="main">
+
+    <div class="card" style="margin-bottom: 24px;">
+        <h2 style="color: var(--slate-blue-header); font-size: 26px;">{{ greeting }}, Admin 👋</h2>
+        <p style="color: var(--text-secondary); margin-top: 6px;">
+            Welcome to <strong>ArogyaPlus Hospital Management System</strong>. Here is your daily hospital overview:
+        </p>
+    </div>
+
+    <div class="stats">
+
+        <a href="{% url 'doctor_list' %}" class="box-link">
+            <div class="box">
+                <h3>👨‍⚕️ Doctors</h3>
+                <h1>{{ doctor_count }}</h1>
+                <span class="box-sub">Active Medical Staff</span>
+            </div>
+        </a>
+
+        <a href="{% url 'patient_list' %}" class="box-link">
+            <div class="box">
+                <h3>🧑 Patients</h3>
+                <h1>{{ patient_count }}</h1>
+                <span class="box-sub">Registered Patients</span>
+            </div>
+        </a>
+
+        <a href="{% url 'appointment_list' %}" class="box-link">
+            <div class="box">
+                <h3>📅 Appointments</h3>
+                <h1>{{ appointment_count }}</h1>
+                <span class="box-sub">Scheduled Visits</span>
+            </div>
+        </a>
+
+        <a href="{% url 'bill_list' %}" class="box-link">
+            <div class="box">
+                <h3>💰 Invoices</h3>
+                <h1>{{ billing_count }}</h1>
+                <span class="box-sub">Billing Records</span>
+            </div>
+        </a>
+
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 24px; margin-top: 24px;">
+        <div class="card">
+            <h3 style="color: var(--teal-accent); margin-bottom: 16px;">⚡ Quick Actions</h3>
+            <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                <a href="{% url 'add_patient' %}" class="btn-primary">+ Register Patient</a>
+                <a href="{% url 'add_appointment' %}" class="btn-primary">+ Book Visit</a>
+                <a href="{% url 'add_doctor' %}" class="btn-secondary">+ Add Doctor</a>
+                <a href="{% url 'add_bill' %}" class="btn-secondary">+ Create Invoice</a>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3 style="color: var(--slate-blue-accent); margin-bottom: 12px;">🏥 System Health</h3>
+            <p style="color: var(--text-secondary); font-size: 14px; line-height: 1.8;">
+                Database: <span class="badge badge-success">Connected (SQLite3)</span><br>
+                Django Version: <span class="badge badge-info">6.0.7</span><br>
+                Status: <span class="badge badge-success">All Systems Operational</span>
+            </p>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

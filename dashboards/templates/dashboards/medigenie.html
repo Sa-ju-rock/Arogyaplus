@@ -1,0 +1,154 @@
+{% extends 'dashboards/base.html' %}
+
+{% block content %}
+
+<div class="main">
+
+    <!-- MediGenie Header Banner -->
+    <div class="card medigenie-banner" style="background: linear-gradient(135deg, var(--alabaster-cream) 0%, var(--soft-mint) 100%); border: 1px solid var(--teal-accent); margin-bottom: 24px;">
+        <div style="display: flex; align-items: center; gap: 20px;">
+            <div class="ai-avatar-glow" style="font-size: 42px; background: var(--muted-sage-light); padding: 14px 20px; border-radius: var(--radius-lg); border: 1px solid var(--muted-sage-border);">
+                🤖
+            </div>
+            <div>
+                <h2 style="margin: 0; font-size: 26px; color: var(--teal-accent);">MediGenie AI Health Assistant</h2>
+                <p style="margin: 5px 0 0 0; color: var(--text-secondary); font-size: 14px;">
+                    Smart Symptom Diagnostic Suggestion Engine. Enter symptoms or select common health indicators for instant guidance.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+
+        <!-- Left Column: Input Form & Symptom Selector -->
+        <div>
+            <div class="card">
+                <h3 style="margin-top: 0; color: var(--slate-blue-header); display: flex; align-items: center; gap: 8px;">
+                    🔍 Analyze Patient Symptoms
+                </h3>
+                <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 18px;">
+                    Select quick tags below or describe symptoms in detail:
+                </p>
+
+                <form method="POST">
+                    {% csrf_token %}
+                    
+                    <div style="margin-bottom: 18px;">
+                        <label style="display: block; font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 10px;">Quick Symptom Tags:</label>
+                        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                            {% for tag in common_tags %}
+                            <label class="tag-checkbox">
+                                <input type="checkbox" name="tags" value="{{ tag }}" style="display: none;">
+                                <span class="tag-pill">{{ tag }}</span>
+                            </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 20px;">
+                        <label style="display: block; font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px;">Detailed Symptoms Description:</label>
+                        <textarea name="symptoms" class="form-control" rows="4" placeholder="e.g. Patient has high fever since last night accompanied by severe headache and mild shivering...">{{ user_symptoms }}</textarea>
+                    </div>
+
+                    <button type="submit" class="btn-primary" style="width: 100%; padding: 13px; font-size: 15px;">
+                        ⚡ Analyze Symptoms with MediGenie
+                    </button>
+                </form>
+            </div>
+
+            <!-- Disclaimer Card -->
+            <div class="card" style="margin-top: 20px; background: var(--soft-mint); border: 1px dashed var(--teal-accent);">
+                <p style="margin: 0; font-size: 12px; color: var(--text-secondary); line-height: 1.5;">
+                    💡 <strong>Medical Disclaimer:</strong> MediGenie AI provides informational triage suggestions only. It is not a substitute for professional medical diagnosis or emergency advice. Always consult a certified physician for medical treatment.
+                </p>
+            </div>
+        </div>
+
+        <!-- Right Column: AI Analysis Result -->
+        <div>
+            {% if analysis_result %}
+            <div class="card" style="border: 1px solid var(--teal-accent);">
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--card-border); padding-bottom: 15px; margin-bottom: 15px;">
+                    <h3 style="margin: 0; color: var(--teal-accent);">📊 MediGenie Analysis</h3>
+                    <span class="badge {{ analysis_result.urgency_class }}">Triage: {{ analysis_result.urgency }}</span>
+                </div>
+
+                <div style="margin-bottom: 18px;">
+                    <span style="font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Recommended Specialist:</span>
+                    <h2 style="margin: 4px 0 0 0; color: var(--slate-blue-header); font-size: 22px;">
+                        🩺 {{ analysis_result.recommended_specialization }}
+                    </h2>
+                </div>
+
+                <div style="margin-bottom: 18px;">
+                    <span style="font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Possible Conditions Evaluated:</span>
+                    <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;">
+                        {% for cond in analysis_result.possible_conditions %}
+                        <span class="badge badge-info" style="font-size: 13px;">{{ cond }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 20px;">
+                    <span style="font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Recommended Home Care & Precautions:</span>
+                    <ul style="margin: 8px 0 0 0; padding-left: 20px; color: var(--text-secondary); font-size: 14px; line-height: 1.6;">
+                        {% for precaution in analysis_result.precautions %}
+                        <li style="margin-bottom: 6px;">{{ precaution }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <!-- Hospital Doctor Match Section -->
+                <div style="background: var(--soft-mint); padding: 16px; border-radius: var(--radius-md); border: 1px solid var(--card-border);">
+                    <h4 style="margin: 0 0 10px 0; color: var(--slate-blue-header); font-size: 14px;">👨‍⚕️ Available Hospital Specialists:</h4>
+                    {% if analysis_result.matching_doctors %}
+                        {% for doc in analysis_result.matching_doctors %}
+                        <div style="display: flex; justify-content: space-between; align-items: center; background: #ffffff; padding: 10px 14px; border-radius: var(--radius-sm); margin-bottom: 8px; border: 1px solid var(--card-border);">
+                            <div>
+                                <strong style="color: var(--slate-blue-header);">Dr. {{ doc.name }}</strong>
+                                <span style="font-size: 12px; color: var(--text-muted); display: block;">{{ doc.specialization }} (Ph: {{ doc.phone }})</span>
+                            </div>
+                            <a href="{% url 'add_appointment' %}" class="btn-primary" style="font-size: 12px; padding: 6px 12px;">Book Visit</a>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p style="margin: 0; font-size: 13px; color: var(--text-muted);">No exact doctor matched in hospital database for {{ analysis_result.recommended_specialization }}.</p>
+                        <a href="{% url 'add_appointment' %}" class="btn-primary" style="margin-top: 10px; display: inline-block; font-size: 13px;">Book General Appointment</a>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% else %}
+            <!-- Initial Placeholder state -->
+            <div class="card" style="text-align: center; padding: 50px 20px; border: 1px dashed var(--card-border);">
+                <div style="font-size: 50px; margin-bottom: 15px; opacity: 0.8;">✨</div>
+                <h3 style="color: var(--slate-blue-header); margin-bottom: 8px;">Waiting for Symptoms Input</h3>
+                <p style="color: var(--text-muted); font-size: 14px; max-width: 350px; margin: 0 auto;">
+                    Select symptoms on the left or type symptoms description and click <strong>Analyze</strong> to get AI diagnostic recommendations.
+                </p>
+            </div>
+            {% endif %}
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Interactive Tag Selector JS -->
+<script>
+document.querySelectorAll('.tag-checkbox').forEach(label => {
+    label.addEventListener('click', function() {
+        const checkbox = this.querySelector('input');
+        const pill = this.querySelector('.tag-pill');
+        checkbox.checked = !checkbox.checked;
+        if (checkbox.checked) {
+            pill.classList.add('tag-active');
+        } else {
+            pill.classList.remove('tag-active');
+        }
+    });
+});
+</script>
+
+{% endblock %}

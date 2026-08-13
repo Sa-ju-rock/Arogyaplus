@@ -1,0 +1,125 @@
+{% extends 'dashboards/base.html' %}
+
+{% block content %}
+
+<div class="main">
+
+    <div class="card" style="max-width: 650px; margin: 0 auto; border-left: 4px solid var(--teal-accent);">
+        <h2 style="margin-bottom: 6px; color: var(--slate-blue-header);">📅 {{ title }}</h2>
+        <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 20px;">
+            {% if user.is_staff %}
+                Select patient and doctor from dropdown list OR type custom names below:
+            {% else %}
+                Enter your name and doctor's name manually to book your OPD visit token:
+            {% endif %}
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+            <div style="background: #fee2e2; border: 1px solid #fca5a5; color: #b91c1c; padding: 10px; border-radius: var(--radius-md); font-size: 13px; margin-bottom: 15px;">
+                {{ form.non_field_errors.0 }}
+            </div>
+            {% endif %}
+
+            <!-- Patient Section -->
+            <div style="background: var(--soft-mint); padding: 16px; border-radius: var(--radius-lg); border: 1px solid var(--card-border); margin-bottom: 20px;">
+                {% if user.is_staff %}
+                <div class="form-group">
+                    <label>{{ form.patient.label }}</label>
+                    {{ form.patient }}
+                    {% if form.patient.errors %}
+                        <span style="color: #b91c1c; font-size: 12px;">{{ form.patient.errors.0 }}</span>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label>{% if user.is_staff %}{{ form.custom_patient_name.label }}{% else %}🧑 Your Full Name / Patient Name{% endif %}</label>
+                    {{ form.custom_patient_name }}
+                    {% if form.custom_patient_name.errors %}
+                        <span style="color: #b91c1c; font-size: 12px;">{{ form.custom_patient_name.errors.0 }}</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Doctor Section -->
+            <div style="background: var(--soft-mint); padding: 16px; border-radius: var(--radius-lg); border: 1px solid var(--card-border); margin-bottom: 20px;">
+                {% if user.is_staff %}
+                <div class="form-group">
+                    <label>{{ form.doctor.label }}</label>
+                    {{ form.doctor }}
+                    {% if form.doctor.errors %}
+                        <span style="color: #b91c1c; font-size: 12px;">{{ form.doctor.errors.0 }}</span>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label>{% if user.is_staff %}{{ form.custom_doctor_name.label }}{% else %}👨‍⚕️ Doctor / Specialist Name{% endif %}</label>
+                    {{ form.custom_doctor_name }}
+                    {% if form.custom_doctor_name.errors %}
+                        <span style="color: #b91c1c; font-size: 12px;">{{ form.custom_doctor_name.errors.0 }}</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Date & Time Row -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                <div class="form-group">
+                    <label>{{ form.appointment_date.label }}</label>
+                    {{ form.appointment_date }}
+                    {% if form.appointment_date.errors %}
+                        <span style="color: #b91c1c; font-size: 12px;">{{ form.appointment_date.errors.0 }}</span>
+                    {% endif %}
+                </div>
+                <div class="form-group">
+                    <label>{{ form.appointment_time.label }}</label>
+                    {{ form.appointment_time }}
+                    {% if form.appointment_time.errors %}
+                        <span style="color: #b91c1c; font-size: 12px;">{{ form.appointment_time.errors.0 }}</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Status fields only for staff -->
+            {% if user.is_staff %}
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                <div class="form-group">
+                    <label>{{ form.queue_status.label }}</label>
+                    {{ form.queue_status }}
+                </div>
+                <div class="form-group">
+                    <label>{{ form.status.label }}</label>
+                    {{ form.status }}
+                </div>
+            </div>
+            {% endif %}
+
+            <div style="display: flex; gap: 12px; margin-top: 24px;">
+                <button type="submit" class="btn-primary" style="flex: 1; padding: 12px;">⚡ Confirm & Book Visit</button>
+                <a href="{% if user.is_staff %}{% url 'appointment_list' %}{% else %}{% url 'patient_dashboard' %}{% endif %}" class="btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+
+</div>
+
+<!-- HTML Auto-Suggestion Datalists -->
+{% if user.is_staff %}
+<datalist id="patients_datalist">
+    {% for p in all_patients %}
+        <option value="{{ p.name }}"></option>
+    {% endfor %}
+</datalist>
+{% endif %}
+
+<datalist id="doctors_datalist">
+    {% for d in all_doctors %}
+        <option value="Dr. {{ d.name }} ({{ d.specialization }}) - OPD: {{ d.available_timings }} [{{ d.availability_status }}]"></option>
+    {% endfor %}
+</datalist>
+
+
+{% endblock %}

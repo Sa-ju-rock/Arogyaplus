@@ -1,0 +1,29 @@
+{% extends 'dashboards/base.html' %}
+
+{% block content %}
+
+<div class="main">
+
+    <div class="card" style="max-width: 600px; margin: 0 auto;">
+        <h2>{{ title }}</h2>
+        <form method="POST" style="margin-top: 20px;">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="form-group" style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 5px; font-weight: 600;">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                <span class="error" style="color: #ef4444; font-size: 13px;">{{ field.errors.0 }}</span>
+                {% endif %}
+            </div>
+            {% endfor %}
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button type="submit" class="btn-primary">Save Patient</button>
+                <a href="{% url 'patient_list' %}" class="btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+
+</div>
+
+{% endblock %}

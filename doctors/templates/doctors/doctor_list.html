@@ -1,0 +1,69 @@
+{% extends "dashboards/base.html" %}
+
+{% block content %}
+
+<div class="main doctor-page">
+
+    <div class="card" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+        <div>
+            <h2 style="margin: 0; color: var(--slate-blue-header);">👨‍⚕️ Doctors List</h2>
+            <p style="margin: 4px 0 0 0; color: var(--text-secondary);">Manage and view hospital doctors</p>
+        </div>
+        <a href="{% url 'add_doctor' %}" class="btn-primary">+ Add New Doctor</a>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Doctor Name</th>
+                <th>Specialization</th>
+                <th>Custom OPD Timings</th>
+                <th>Availability Status</th>
+                <th>Contact</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for doctor in doctors %}
+            <tr>
+                <td><strong>#{{ doctor.id }}</strong></td>
+                <td><strong>Dr. {{ doctor.name }}</strong></td>
+                <td><span class="badge badge-info">{{ doctor.specialization }}</span></td>
+                <td><span style="font-size: 13px; font-weight: 600; color: var(--slate-blue-header);">🕒 {{ doctor.available_timings }}</span></td>
+                <td>
+                    <a href="{% url 'toggle_doctor_availability' doctor.id %}" title="Click to toggle availability" style="text-decoration: none;">
+                        {% if doctor.availability_status == 'Available' or doctor.is_available %}
+                            <span class="badge badge-success" style="cursor: pointer;">🟢 Available / On Duty</span>
+                        {% elif doctor.availability_status == 'In Surgery' %}
+                            <span class="badge badge-warning" style="cursor: pointer;">🟡 In Surgery / Busy</span>
+                        {% elif doctor.availability_status == 'On Leave' %}
+                            <span class="badge" style="background: #94a3b8; color: white; cursor: pointer;">⚪ On Leave</span>
+                        {% else %}
+                            <span class="badge badge-danger" style="cursor: pointer;">🔴 Unavailable / Off Duty</span>
+                        {% endif %}
+                    </a>
+                </td>
+                <td>
+                    <div style="font-size: 12px; color: var(--text-secondary);">
+                        📞 {{ doctor.phone }}<br>
+                        📧 {{ doctor.email }}
+                    </div>
+                </td>
+                <td>
+                    <a href="{% url 'edit_doctor' doctor.id %}" class="btn-edit">Edit</a>
+                    <a href="{% url 'delete_doctor' doctor.id %}" class="btn-delete" onclick="return confirm('Are you sure you want to delete this doctor?');">Delete</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" style="text-align: center; color: var(--text-muted);">No Doctors Registered Yet</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+
+</div>
+
+{% endblock %}

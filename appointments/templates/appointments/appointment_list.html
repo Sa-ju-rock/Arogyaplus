@@ -1,0 +1,74 @@
+{% extends 'dashboards/base.html' %}
+
+{% block content %}
+
+<div class="main">
+
+    <div class="card" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+        <div>
+            <h2 style="margin: 0; color: var(--slate-blue-header);">📅 Appointments & Token Queue</h2>
+            <p style="margin: 4px 0 0 0; color: var(--text-secondary);">Sequential OPD appointments with automatic line tokens</p>
+        </div>
+        <div style="display: flex; gap: 10px;">
+            <a href="{% url 'live_queue' %}" class="btn-secondary">🎟️ Live OPD Queue Board</a>
+            <a href="{% url 'add_appointment' %}" class="btn-primary">+ Book Appointment</a>
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Token #</th>
+                <th>Patient Name</th>
+                <th>Doctor Assigned</th>
+                <th>Date & Time</th>
+                <th>Queue Status</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for appointment in appointments %}
+            <tr>
+                <td><strong style="color: var(--teal-accent); font-size: 15px;">Token #{{ appointment.token_number }}</strong></td>
+                <td><strong>{{ appointment.patient.name }}</strong></td>
+                <td>Dr. {{ appointment.doctor.name }} ({{ appointment.doctor.specialization }})</td>
+                <td>{{ appointment.appointment_date }} at {{ appointment.appointment_time|time:"h:i A" }}</td>
+                <td>
+                    {% if appointment.queue_status == 'In Consultation' %}
+                        <span class="badge badge-info">👨‍⚕️ In Consultation</span>
+                    {% elif appointment.queue_status == 'Completed' %}
+                        <span class="badge badge-success">✅ Completed</span>
+                    {% elif appointment.queue_status == 'Cancelled' %}
+                        <span class="badge badge-danger">❌ Cancelled</span>
+                    {% else %}
+                        <span class="badge badge-warning">🕒 In Queue</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if appointment.status == 'Confirmed' %}
+                        <span class="badge badge-success">Confirmed</span>
+                    {% elif appointment.status == 'Completed' %}
+                        <span class="badge badge-info">Completed</span>
+                    {% elif appointment.status == 'Cancelled' %}
+                        <span class="badge badge-danger">Cancelled</span>
+                    {% else %}
+                        <span class="badge badge-warning">Pending</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{% url 'edit_appointment' appointment.id %}" class="btn-edit">Edit</a>
+                    <a href="{% url 'delete_appointment' appointment.id %}" class="btn-delete" onclick="return confirm('Are you sure you want to cancel/delete this appointment?');">Delete</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" style="text-align: center; color: var(--text-muted);">No Appointments Scheduled</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+
+{% endblock %}

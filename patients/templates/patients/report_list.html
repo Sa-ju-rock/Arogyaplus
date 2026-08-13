@@ -1,0 +1,68 @@
+{% extends 'dashboards/base.html' %}
+
+{% block content %}
+
+<div class="main">
+
+    <div class="card" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+        <div>
+            <h2 style="margin: 0; color: var(--slate-blue-header);">📑 Patient Medical Reports & Prescriptions</h2>
+            <p style="margin: 4px 0 0 0; color: var(--text-secondary);">Lab test reports, prescriptions, and diagnosis records</p>
+        </div>
+        <a href="{% url 'add_report' %}" class="btn-primary">+ Add New Report / Prescription</a>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Report ID</th>
+                <th>Patient</th>
+                <th>Report Type</th>
+                <th>Sending Channel</th>
+                <th>Prescribing Doctor</th>
+                <th>Date</th>
+                <th>Dispatch Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in reports %}
+            <tr>
+                <td><strong>#REP-{{ r.id }}</strong></td>
+                <td><strong>{{ r.patient.name }}</strong> (Age: {{ r.patient.age }})</td>
+                <td><span class="badge badge-info">{{ r.report_type }}</span></td>
+                <td>
+                    {% if 'WhatsApp' in r.sending_type %}
+                        <span class="badge" style="background: #25D366; color: white;">💬 WhatsApp</span>
+                    {% else %}
+                        <span class="badge badge-primary">📧 Email</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if r.doctor %}
+                        Dr. {{ r.doctor.name }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+                <td>{{ r.report_date }}</td>
+                <td>
+                    <span class="badge badge-success" style="font-size: 11px;">{{ r.dispatch_status }}</span>
+                </td>
+                <td>
+                    <a href="{% url 'view_report_detail' r.id %}" class="btn-primary" style="font-size: 12px; padding: 6px 12px;">View & Send</a>
+                    <a href="{% url 'delete_report' r.id %}" class="btn-delete" onclick="return confirm('Delete this report?');">Delete</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="8" style="text-align: center; color: var(--text-muted);">No Medical Reports Added Yet</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+
+</div>
+
+{% endblock %}
